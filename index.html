@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LineaAI — AI Voice Agent for Restaurants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #111111;
+      --dark: #1a1a1a;
+      --body: #374151;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --light: #f4f5f7;
+      --lighter: #f9fafb;
+      --white: #ffffff;
+      --accent: #111111;
+      --check: #22c55e;
+      --x-mark: #dc2626;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* ===== NAV ===== */
+    nav {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+    .logo span { opacity: 0.45; font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 20px; }
+    .lang-toggle {
+      display: flex;
+      background: var(--light);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--white);
+      color: var(--black);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .nav-cta {
+      background: var(--black);
+      color: var(--white);
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* ===== HERO ===== */
+    .hero {
+      padding: 100px 24px 80px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--lighter) 0%, var(--white) 100%);
+    }
+    .hero h1 {
+      font-size: clamp(38px, 5.5vw, 60px);
+      font-weight: 800;
+      color: var(--black);
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.5;
+    }
+    .hero-cta {
+      display: inline-block;
+      background: var(--black);
+      color: var(--white);
+      padding: 16px 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hero-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .hero-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    /* ===== STATS ===== */
+    .stats-section {
+      padding: 72px 24px;
+      background: var(--white);
+    }
+    .stats-section h2 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      color: var(--black);
+      text-align: center;
+      letter-spacing: -0.8px;
+      margin-bottom: 48px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--lighter);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .stat-card .num {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-card .lbl {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* ===== HOW ===== */
+    .how-section {
+      padding: 80px 24px;
+      background: var(--lighter);
+    }
+    .how-section h2 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      color: var(--black);
+      text-align: center;
+      letter-spacing: -0.8px;
+      margin-bottom: 16px;
+    }
+    .how-section > .container > p {
+      text-align: center;
+      color: var(--muted);
+      max-width: 480px;
+      margin: 0 auto 52px;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .step-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 22px;
+      text-align: left;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      background: var(--black);
+      color: var(--white);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .step-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 8px;
+    }
+    .step-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-section {
+      padding: 80px 24px;
+      background: var(--white);
+    }
+    .features-section h2 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      color: var(--black);
+      text-align: center;
+      letter-spacing: -0.8px;
+      margin-bottom: 48px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .feat-card {
+      background: var(--lighter);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+    }
+    .feat-icon {
+      width: 40px; height: 40px;
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+    .feat-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 6px;
+    }
+    .feat-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ===== COMPARISON ===== */
+    .compare-section {
+      padding: 80px 24px;
+      background: var(--lighter);
+    }
+    .compare-section h2 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      color: var(--black);
+      text-align: center;
+      letter-spacing: -0.8px;
+      margin-bottom: 48px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .cmp-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+    }
+    .cmp-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 24px;
+    }
+    .cmp-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--body);
+    }
+    .cmp-item .ico {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .cmp-card.without .ico {
+      background: #fef2f2;
+      color: var(--x-mark);
+    }
+    .cmp-card.with .ico {
+      background: #f0fdf4;
+      color: var(--check);
+    }
+
+    /* ===== PRICING ===== */
+    .pricing-section {
+      padding: 80px 24px;
+      background: var(--white);
+      text-align: center;
+    }
+    .pricing-section h2 {
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -0.8px;
+      margin-bottom: 8px;
+    }
+    .pricing-section > .container > p.sub {
+      color: var(--muted);
+      margin-bottom: 40px;
+      font-size: 16px;
+    }
+    .price-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px 40px;
+      max-width: 420px;
+      margin: 0 auto;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .price-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .price-amount {
+      font-size: 64px;
+      font-weight: 800;
+      color: var(--black);
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+    .price-amount sub {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+    .price-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 8px 0 28px;
+    }
+    .price-features {
+      text-align: left;
+      margin-bottom: 32px;
+    }
+    .pf-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      font-size: 14px;
+      color: var(--body);
+      border-bottom: 1px solid var(--light);
+    }
+    .pf-item:last-child { border-bottom: none; }
+    .pf-check {
+      width: 20px; height: 20px;
+      background: #f0fdf4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--check);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .price-btn {
+      display: block;
+      width: 100%;
+      background: var(--black);
+      color: var(--white);
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
+    .price-btn:hover { opacity: 0.85; }
+    .price-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* ===== FINAL CTA ===== */
+    .final-section {
+      padding: 80px 24px;
+      background: var(--black);
+      color: var(--white);
+      text-align: center;
+    }
+    .final-section h2 {
+      font-size: clamp(28px, 4.5vw, 42px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+    }
+    .final-section p {
+      color: #999;
+      font-size: 17px;
+      margin-bottom: 36px;
+    }
+    .final-cta {
+      display: inline-block;
+      background: var(--white);
+      color: var(--black);
+      padding: 16px 36px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .final-cta:hover { opacity: 0.9; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--black);
+      border-top: 1px solid #222;
+      color: #666;
+      text-align: center;
+      padding: 28px 24px;
+      font-size: 13px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .stats-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .nav-cta { display: none; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid, .steps-grid { grid-template-columns: 1fr; }
+      .price-card { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="logo">lineaai<span>.com</span></a>
+      <div class="nav-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" onclick="setLang('en')">English</button>
+          <button class="lang-btn" onclick="setLang('es')">Espanol</button>
+        </div>
+        <a href="#pricing" class="nav-cta" data-en="Get started" data-es="Comenzar">Get started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <h1 data-en="AI phone agent built for<br><em>every restaurant</em>" data-es="Agente telefónico con IA<br><em>para tu restaurante</em>">AI phone agent built for<br><em>every restaurant</em></h1>
+      <p class="hero-sub" data-en="Your AI employee answers every call, takes orders in Spanish and English, and texts them straight to your kitchen. 24/7." data-es="Tu empleado de IA contesta cada llamada, toma órdenes en español e inglés, y las envía directo a tu cocina por texto. 24/7.">Your AI employee answers every call, takes orders in Spanish and English, and texts them straight to your kitchen. 24/7.</p>
+      <a href="#pricing" class="hero-cta" data-en="Start your free trial" data-es="Comienza tu prueba gratis">Start your free trial</a>
+      <div class="hero-note" data-en="7-day free trial. No commitment. Cancel anytime." data-es="Prueba gratis de 7 días. Sin compromiso. Cancela cuando quieras.">7-day free trial. No commitment. Cancel anytime.</div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-section">
+    <div class="container">
+      <h2 data-en="The problem every restaurant faces" data-es="El problema que enfrenta cada restaurante">The problem every restaurant faces</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="num">62%</div>
+          <div class="lbl" data-en="of calls go unanswered during peak hours" data-es="de llamadas no se contestan en horas pico">of calls go unanswered during peak hours</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">45%</div>
+          <div class="lbl" data-en="of restaurants face chronic staffing shortages" data-es="de restaurantes enfrentan escasez de personal">of restaurants face chronic staffing shortages</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">$3K-$18K</div>
+          <div class="lbl" data-en="lost monthly from missed phone orders" data-es="perdidos al mes por órdenes telefónicas no atendidas">lost monthly from missed phone orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">73M+</div>
+          <div class="lbl" data-en="Spanish speakers in the US need service in their language" data-es="hispanohablantes en EE.UU. necesitan servicio en su idioma">Spanish speakers in the US need service in their language</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="container">
+      <h2 data-en="How it works" data-es="Cómo funciona">How it works</h2>
+      <p data-en="Four simple steps. No new hardware. No training required." data-es="Cuatro pasos simples. Sin equipo nuevo. Sin entrenamiento.">Four simple steps. No new hardware. No training required.</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 data-en="Customer calls" data-es="El cliente llama">Customer calls</h3>
+          <p data-en="A customer dials your number. LineaAI picks up instantly in their preferred language." data-es="El cliente marca tu número. LineaAI contesta al instante en su idioma preferido.">A customer dials your number. LineaAI picks up instantly in their preferred language.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 data-en="AI takes the order" data-es="La IA toma la orden">AI takes the order</h3>
+          <p data-en="The AI walks through your menu, handles modifications, and confirms everything back." data-es="La IA guía al cliente por tu menú, maneja modificaciones, y confirma todo.">The AI walks through your menu, handles modifications, and confirms everything back.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 data-en="You get a text" data-es="Recibes un mensaje">You get a text</h3>
+          <p data-en="Your kitchen staff receives an instant text with the full order and pickup time." data-es="Tu personal de cocina recibe un mensaje instantáneo con la orden completa y hora de recogida.">Your kitchen staff receives an instant text with the full order and pickup time.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3 data-en="Customer gets confirmed" data-es="El cliente recibe confirmación">Customer gets confirmed</h3>
+          <p data-en="The customer gets a text with their order summary and estimated ready time." data-es="El cliente recibe un texto con el resumen de su orden y tiempo estimado.">The customer gets a text with their order summary and estimated ready time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section">
+    <div class="container">
+      <h2 data-en="Everything your restaurant needs" data-es="Todo lo que tu restaurante necesita">Everything your restaurant needs</h2>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon">&#128222;</div>
+          <h3 data-en="Takes full phone orders" data-es="Toma órdenes completas por teléfono">Takes full phone orders</h3>
+          <p data-en="Handles orders with modifications, special requests, and upsells. Just like your best employee." data-es="Maneja órdenes con modificaciones, pedidos especiales y sugerencias. Como tu mejor empleado.">Handles orders with modifications, special requests, and upsells. Just like your best employee.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">&#127760;</div>
+          <h3 data-en="Speaks Spanish & English" data-es="Habla español e inglés">Speaks Spanish & English</h3>
+          <p data-en="Fluent in both languages. Your customers order comfortably with zero miscommunication." data-es="Fluido en ambos idiomas. Tus clientes ordenan cómodamente sin malentendidos.">Fluent in both languages. Your customers order comfortably with zero miscommunication.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">&#9203;</div>
+          <h3 data-en="Works 24/7/365" data-es="Trabaja 24/7/365">Works 24/7/365</h3>
+          <p data-en="Answers every call instantly. During the dinner rush, at 2am, on holidays. Always." data-es="Contesta cada llamada al instante. En la hora pico, a las 2am, en días festivos. Siempre.">Answers every call instantly. During the dinner rush, at 2am, on holidays. Always.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">&#128203;</div>
+          <h3 data-en="Knows your full menu" data-es="Conoce tu menú completo">Knows your full menu</h3>
+          <p data-en="We program your entire menu, prices, specials, and hours into the AI." data-es="Programamos tu menú completo, precios, especiales y horarios en la IA.">We program your entire menu, prices, specials, and hours into the AI.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">&#128172;</div>
+          <h3 data-en="Instant order alerts" data-es="Alertas de órdenes instantáneas">Instant order alerts</h3>
+          <p data-en="Every order texted and emailed to your staff the second it's placed." data-es="Cada orden enviada por texto y email a tu personal en el momento que se realiza.">Every order texted and emailed to your staff the second it's placed.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">&#128241;</div>
+          <h3 data-en="Dedicated phone number" data-es="Número de teléfono dedicado">Dedicated phone number</h3>
+          <p data-en="Your own AI phone line. Forward your calls or use it as your main number." data-es="Tu propia línea telefónica con IA. Redirecciona tus llamadas o úsala como número principal.">Your own AI phone line. Forward your calls or use it as your main number.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="compare-section">
+    <div class="container">
+      <h2 data-en="The math speaks for itself" data-es="Los números hablan por sí solos">The math speaks for itself</h2>
+      <div class="compare-grid">
+        <div class="cmp-card without">
+          <h3 data-en="Without LineaAI" data-es="Sin LineaAI">Without LineaAI</h3>
+          <div class="cmp-item"><span class="ico">&#10007;</span><span data-en="Part-time phone person: $1,950/mo" data-es="Persona contestando: $1,950/mes">Part-time phone person: $1,950/mo</span></div>
+          <div class="cmp-item"><span class="ico">&#10007;</span><span data-en="Only covers 1 shift (not 24/7)" data-es="Solo cubre 1 turno (no 24/7)">Only covers 1 shift (not 24/7)</span></div>
+          <div class="cmp-item"><span class="ico">&#10007;</span><span data-en="Speaks 1 language" data-es="Habla 1 idioma">Speaks 1 language</span></div>
+          <div class="cmp-item"><span class="ico">&#10007;</span><span data-en="Misses calls during the rush" data-es="Pierde llamadas en hora pico">Misses calls during the rush</span></div>
+          <div class="cmp-item"><span class="ico">&#10007;</span><span data-en="Calls in sick, needs breaks" data-es="Se enferma, necesita descansos">Calls in sick, needs breaks</span></div>
+          <div class="cmp-item"><span class="ico">&#10007;</span><span data-en="Missed orders = lost revenue" data-es="Órdenes perdidas = dinero perdido">Missed orders = lost revenue</span></div>
+        </div>
+        <div class="cmp-card with">
+          <h3 data-en="With LineaAI" data-es="Con LineaAI">With LineaAI</h3>
+          <div class="cmp-item"><span class="ico">&#10003;</span><span data-en="Only $600/month" data-es="Solo $600/mes">Only $600/month</span></div>
+          <div class="cmp-item"><span class="ico">&#10003;</span><span data-en="Works 24/7/365" data-es="Trabaja 24/7/365">Works 24/7/365</span></div>
+          <div class="cmp-item"><span class="ico">&#10003;</span><span data-en="Speaks Spanish AND English" data-es="Habla español E inglés">Speaks Spanish AND English</span></div>
+          <div class="cmp-item"><span class="ico">&#10003;</span><span data-en="Answers every call instantly" data-es="Contesta cada llamada al instante">Answers every call instantly</span></div>
+          <div class="cmp-item"><span class="ico">&#10003;</span><span data-en="Never sick, never late" data-es="Nunca se enferma, nunca llega tarde">Never sick, never late</span></div>
+          <div class="cmp-item"><span class="ico">&#10003;</span><span data-en="Captures $3K-$18K in orders" data-es="Captura $3K-$18K en órdenes">Captures $3K-$18K in orders</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <h2 data-en="Simple pricing" data-es="Precio simple">Simple pricing</h2>
+      <p class="sub" data-en="One plan. Everything included. No hidden fees." data-es="Un plan. Todo incluido. Sin cargos ocultos.">One plan. Everything included. No hidden fees.</p>
+      <div class="price-card">
+        <div class="price-label" data-en="AI Phone Agent" data-es="Agente Telefónico IA">AI Phone Agent</div>
+        <div class="price-amount">$600<sub>/mo</sub></div>
+        <div class="price-desc" data-en="Everything your restaurant needs to capture every order." data-es="Todo lo que tu restaurante necesita para capturar cada orden.">Everything your restaurant needs to capture every order.</div>
+        <div class="price-features">
+          <div class="pf-item"><span class="pf-check">&#10003;</span><span data-en="Full setup & menu programming" data-es="Configuración completa y programación del menú">Full setup & menu programming</span></div>
+          <div class="pf-item"><span class="pf-check">&#10003;</span><span data-en="Unlimited calls, 24/7 coverage" data-es="Llamadas ilimitadas, cobertura 24/7">Unlimited calls, 24/7 coverage</span></div>
+          <div class="pf-item"><span class="pf-check">&#10003;</span><span data-en="Bilingual Spanish & English" data-es="Bilingüe español e inglés">Bilingual Spanish & English</span></div>
+          <div class="pf-item"><span class="pf-check">&#10003;</span><span data-en="Order texts to your staff" data-es="Textos de órdenes a tu personal">Order texts to your staff</span></div>
+          <div class="pf-item"><span class="pf-check">&#10003;</span><span data-en="Customer confirmations" data-es="Confirmaciones al cliente">Customer confirmations</span></div>
+          <div class="pf-item"><span class="pf-check">&#10003;</span><span data-en="Dedicated phone number" data-es="Número de teléfono dedicado">Dedicated phone number</span></div>
+        </div>
+        <a href="#pricing" class="price-btn" data-en="Start your 7-day free trial" data-es="Comienza tu prueba gratis de 7 días">Start your 7-day free trial</a>
+        <div class="price-note" data-en="Credit card required. Cancel anytime." data-es="Se requiere tarjeta de crédito. Cancela cuando quieras.">Credit card required. Cancel anytime.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="final-section">
+    <div class="container">
+      <h2 data-en="Ready to never miss another order?" data-es="¿Listo para no perder otra orden?">Ready to never miss another order?</h2>
+      <p data-en="Try LineaAI free for 7 days. Hear the difference yourself." data-es="Prueba LineaAI gratis por 7 días. Escucha la diferencia tú mismo.">Try LineaAI free for 7 days. Hear the difference yourself.</p>
+      <a href="#pricing" class="final-cta" data-en="Get started today" data-es="Comienza hoy">Get started today</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="logo" style="font-size:18px; margin-bottom:8px; color:#666;">lineaai<span style="opacity:0.4;">.com</span></div>
+    <p>&copy; 2026 LineaAI. All rights reserved.</p>
+  </footer>
+
+  <!-- LANGUAGE TOGGLE SCRIPT -->
+  <script>
+    function setLang(lang) {
+      document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-en][data-es]').forEach(el => {
+        const text = el.getAttribute(`data-${lang}`);
+        if (el.tagName === 'A' || el.tagName === 'BUTTON') {
+          el.textContent = text;
+        } else {
+          el.innerHTML = text;
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
